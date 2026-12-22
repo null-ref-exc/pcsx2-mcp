@@ -34,12 +34,10 @@ target_compile_definitions(pcsx2-soundtouch PUBLIC SOUNDTOUCH_FLOAT_SAMPLES ST_N
 set_property(TARGET pcsx2-soundtouch PROPERTY CXX_STANDARD 17)
 set_property(TARGET pcsx2-soundtouch PROPERTY CXX_STANDARD_REQUIRED ON)
 
-if(NOT "${CMAKE_BUILD_TYPE}" MATCHES "Debug")
-	if(MSVC)
-		target_compile_options(pcsx2-soundtouch PRIVATE /O2 /fp:fast)
-	else()
-		target_compile_options(pcsx2-soundtouch PRIVATE -O3 -ffast-math)
-	endif()
+if(MSVC)
+	target_compile_options(pcsx2-soundtouch PRIVATE $<$<NOT:$<CONFIG:Debug>>:/O2> $<$<NOT:$<CONFIG:Debug>>:/fp:fast>)
+else()
+	target_compile_options(pcsx2-soundtouch PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O3> $<$<NOT:$<CONFIG:Debug>>:-ffast-math>)
 endif()
 
 if(_M_ARM64)

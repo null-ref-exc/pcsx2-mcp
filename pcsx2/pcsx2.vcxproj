@@ -832,6 +832,7 @@
     <ClInclude Include="SIO\Multitap\MultitapProtocol.h" />
     <ClInclude Include="SIO\Pad\PadBase.h" />
     <ClInclude Include="SIO\Pad\Pad.h" />
+    <ClInclude Include="SIO\Pad\InputOverride.h" />
     <ClInclude Include="SIO\Pad\PadDualshock1.h" />
     <ClInclude Include="SIO\Pad\PadDualshock2.h" />
     <ClInclude Include="SIO\Pad\PadGuitar.h" />

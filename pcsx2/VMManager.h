@@ -71,6 +71,14 @@ using VMBootDoneCallback = std::function<void(VMBootResult result, const Error& 
 
 namespace VMManager
 {
+	// Optional CPU-thread automation observer. No dependency on a transport/frontend.
+	using AutomationObserver = std::function<void(const char*, int)>;
+	void SetAutomationObserver(AutomationObserver observer);
+	void NotifyAutomation(const char* event, int controller = -1);
+	bool HasAutomationObserver();
+	void CancelFrameAdvance();
+	void SetAutomationSpeed(std::optional<float> multiplier);
+
 	/// The number of usable save state slots.
 	static constexpr s32 NUM_SAVE_STATE_SLOTS = 10;
 

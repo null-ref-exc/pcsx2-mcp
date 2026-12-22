@@ -1,0 +1,11 @@
+diff --git a/include/mcp_message.h b/include/mcp_message.h
+--- a/include/mcp_message.h
++++ b/include/mcp_message.h
+@@ -17,7 +17,7 @@
+ #include <stdexcept>
+ 
+ // Include the JSON library for parsing and generating JSON
+-#include "json.hpp"
++#include <json.hpp>
+ 
+ namespace mcp {

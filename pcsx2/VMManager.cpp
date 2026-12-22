@@ -275,6 +275,12 @@ void VMManager::SetState(VMState state)
 	SetTimerResolutionIncreased(state == VMState::Running);
 	s_state.store(state, std::memory_order_release);
 
+	if (state == VMState::Paused && s_frame_advance_count > 0 && HasAutomationObserver())
+	{
+		CancelFrameAdvance();
+		NotifyAutomation("step_interrupted");
+	}
+
 	if (state != VMState::Stopping && (state == VMState::Paused || old_state == VMState::Paused))
 	{
 		const bool paused = (state == VMState::Paused);
@@ -1668,6 +1674,7 @@ VMBootResult VMManager::Initialize(const VMBootParameters& boot_params, Error* e
 
 	Console.WriteLn("VM subsystems initialized in %.2f ms", init_timer.GetTimeMilliseconds());
 	s_state.store(VMState::Paused, std::memory_order_release);
+	NotifyAutomation("started");
 	Host::OnVMStarted();
 	FullscreenUI::OnVMStarted();
 	UpdateInhibitScreensaver(EmuConfig.InhibitScreensaver);
@@ -1691,6 +1698,9 @@ VMBootResult VMManager::Initialize(const VMBootParameters& boot_params, Error* e
 
 void VMManager::Shutdown(bool save_resume_state)
 {
+	NotifyAutomation("shutdown");
+	CancelFrameAdvance();
+	SetAutomationSpeed(std::nullopt);
 	// we'll probably already be stopping (this is how Qt calls shutdown),
 	// but just in case, so any of the stuff we call here knows we don't have a valid VM.
 	s_state.store(VMState::Stopping, std::memory_order_release);
@@ -1784,6 +1794,8 @@ void VMManager::Shutdown(bool save_resume_state)
 	SetEmuThreadAffinities();
 	Host::OnVMDestroyed();
 
+	NotifyAutomation("shutdown_done");
+
 	// clear out any potentially-incorrect settings from the last game
 	LoadSettings();
 }
@@ -1806,6 +1818,8 @@ bool VMManager::RequestReset()
 
 void VMManager::Reset()
 {
+	NotifyAutomation("reset");
+	CancelFrameAdvance();
 	pxAssert(HasValidVM());
 
 	// If we're running, we're probably going to be executing this at event test time,
@@ -1856,6 +1870,7 @@ void VMManager::Reset()
 	// If we were paused, state won't be resetting, so don't flip back to running.
 	if (s_state.load(std::memory_order_acquire) == VMState::Resetting)
 		s_state.store(VMState::Running, std::memory_order_release);
+	NotifyAutomation("reset_done");
 }
 
 bool SaveStateBase::vmFreeze()
@@ -1938,6 +1953,8 @@ std::string VMManager::GetCurrentSaveStateFileName(s32 slot, bool backup)
 
 bool VMManager::DoLoadState(const char* filename, Error* error)
 {
+	NotifyAutomation("load_state");
+	CancelFrameAdvance();
 	if (GSDumpReplayer::IsReplayingDump())
 	{
 		Error::SetString(error, TRANSLATE_STR("VMManager", "Cannot load state while replaying a GS dump."));
@@ -2220,6 +2237,11 @@ float VMManager::GetTargetSpeed()
 	return s_target_speed;
 }
 
+namespace
+{
+	std::optional<float> s_automation_speed;
+}
+
 float VMManager::GetTargetSpeedForLimiterMode(LimiterModeType mode)
 {
 	if (EmuConfig.EnableFastBootFastForward && VMManager::Internal::IsFastBootInProgress())
@@ -2228,7 +2250,7 @@ float VMManager::GetTargetSpeedForLimiterMode(LimiterModeType mode)
 	switch (s_limiter_mode)
 	{
 		case LimiterModeType::Nominal:
-			return EmuConfig.EmulationSpeed.NominalScalar;
+			return s_automation_speed.value_or(EmuConfig.EmulationSpeed.NominalScalar);
 
 		case LimiterModeType::Slomo:
 			return EmuConfig.EmulationSpeed.SlomoScalar;
@@ -2359,6 +2381,31 @@ void VMManager::Internal::FrameRateChanged()
 	UpdateTargetSpeed();
 }
 
+namespace
+{
+	VMManager::AutomationObserver s_automation_observer;
+
+}
+void VMManager::SetAutomationObserver(AutomationObserver observer)
+{
+	s_automation_observer = std::move(observer);
+}
+void VMManager::NotifyAutomation(const char* event, int controller)
+{
+	if (s_automation_observer)
+		s_automation_observer(event, controller);
+}
+bool VMManager::HasAutomationObserver() { return static_cast<bool>(s_automation_observer); }
+void VMManager::CancelFrameAdvance()
+{
+	s_frame_advance_count = 0;
+}
+void VMManager::SetAutomationSpeed(std::optional<float> multiplier)
+{
+	s_automation_speed = multiplier;
+	UpdateTargetSpeed();
+}
+
 void VMManager::FrameAdvance(u32 num_frames /*= 1*/)
 {
 	if (!HasValidVM())
@@ -2378,6 +2425,7 @@ void VMManager::FrameAdvance(u32 num_frames /*= 1*/)
 
 bool VMManager::ChangeDisc(CDVD_SourceType source, std::string path)
 {
+	NotifyAutomation("change_disc");
 	const CDVD_SourceType old_type = CDVDsys_GetSourceType();
 	const std::string old_path(CDVDsys_GetFile(old_type));
 

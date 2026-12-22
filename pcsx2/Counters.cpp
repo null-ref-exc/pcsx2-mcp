@@ -486,6 +486,9 @@ static __fi void DoFMVSwitch()
 	}
 }
 
+// An automated paused frame must be submitted before capturing its image even
+// when advanced display normally submits at VSyncEnd. Do not submit it twice.
+static bool s_automation_present_posted = false;
 static __fi void VSyncStart(u64 sCycle)
 {
 	// End-of-frame tasks.
@@ -496,10 +499,14 @@ static __fi void VSyncStart(u64 sCycle)
 	if (!VMManager::Internal::IsExecutionInterrupted())
 		VMManager::Internal::Throttle(true);
 
-	if (!EmuConfig.GS.AdvancedFrameDisplay)
+	s_automation_present_posted = EmuConfig.GS.AdvancedFrameDisplay &&
+	                              VMManager::HasAutomationObserver() && VMManager::GetState() == VMState::Paused;
+	if (!EmuConfig.GS.AdvancedFrameDisplay || s_automation_present_posted)
 	{
 		gsPostVsyncStart(); // MUST be after framelimit; doing so before causes funk with frame times!
 	}
+
+	VMManager::NotifyAutomation("frame");
 
 	// Poll input after MTGS frame push, just in case it has to stall to catch up.
 	VMManager::Internal::PollInputOnCPUThread();
@@ -571,11 +578,12 @@ static __fi void VSyncEnd(u64 sCycle)
 	EECNT_LOG("    ================  EE COUNTER VSYNC END (frame: %d)  ================", g_FrameCount);
 	VMManager::Internal::Throttle(false);
 
-	if (EmuConfig.GS.AdvancedFrameDisplay)
+	if (EmuConfig.GS.AdvancedFrameDisplay && !s_automation_present_posted)
 	{
 		gsPostVsyncStart();
 	}
 
+	s_automation_present_posted = false;
 	g_FrameCount++;
 	if (!GSSMODE1reg.SINT)
 	{

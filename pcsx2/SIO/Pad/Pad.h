@@ -66,6 +66,10 @@ namespace Pad
 	// Sets the specified bind on a controller to the specified pressure (normalized to 0..1).
 	void SetControllerState(u32 controller, u32 bind, float value);
 
+	// CPU-thread override, independent of the normal input producer.
+	// Empty optional restores the latest normal input, not a stale snapshot.
+	void SetInputOverride(u32 controller, const std::optional<std::vector<std::pair<u32, float>>>& values);
+
 	// Resets all input binds on a controller to their default state.
 	void ResetControllerInputs(u32 controller);
 	void ResetAllControllerInputs();

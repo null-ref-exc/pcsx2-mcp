@@ -4,6 +4,7 @@
 #include "Host.h"
 #include "Input/InputManager.h"
 #include "SIO/Pad/Pad.h"
+#include "SIO/Pad/InputOverride.h"
 #include "SIO/Pad/PadDualshock1.h"
 #include "SIO/Pad/PadDualshock2.h"
 #include "SIO/Pad/PadGuitar.h"
@@ -28,6 +29,7 @@
 #include "fmt/format.h"
 
 #include <vector>
+
 
 //Map of actively pressed keys so that chords work
 using KeyMap = std::unordered_multimap<u64, bool>;
@@ -56,6 +58,7 @@ namespace Pad
 
 	static std::array<std::array<MacroButton, NUM_MACRO_BUTTONS_PER_CONTROLLER>, NUM_CONTROLLER_PORTS> s_macro_buttons;
 	static std::array<std::unique_ptr<PadBase>, NUM_CONTROLLER_PORTS> s_controllers;
+	static std::array<InputOverride, NUM_CONTROLLER_PORTS> s_input_override;
 
 	bool mtapPort0LastState;
 	bool mtapPort1LastState;
@@ -68,6 +71,7 @@ bool Pad::Initialize()
 
 void Pad::Shutdown()
 {
+	s_input_override = {};
 	for (auto& port : s_controllers)
 		port.reset();
 }
@@ -107,6 +111,8 @@ void Pad::LoadConfig(const SettingsInterface& si)
 		// then reconstruct a new pad.
 		if (!pad || pad->GetType() != ci->type || (mtapPort0Changed && (i <= 4 && i != 1)) || (mtapPort1Changed && (i >= 5 || i == 1)))
 		{
+			VMManager::NotifyAutomation("controller", static_cast<int>(i));
+			s_input_override[i] = {};
 			// If the slot is a multitap slot, and the multitap is not plugged in, then the pad should be forced to Not Connected.
 			if (i > 1 && ((i <= 4 && !EmuConfig.Pad.MultitapPort0_Enabled) || (i > 4 && !EmuConfig.Pad.MultitapPort1_Enabled)))
 			{
@@ -557,10 +563,23 @@ PadBase* Pad::GetPad(const u8 unifiedSlot)
 
 void Pad::SetControllerState(u32 controller, u32 bind, float value)
 {
-	if (controller >= NUM_CONTROLLER_PORTS)
+	if (controller >= NUM_CONTROLLER_PORTS || !HasConnectedPad(static_cast<u8>(controller)))
 		return;
+	s_input_override[controller].SetNormal(bind, value, [&](u32 binding, float pressure) { s_controllers[controller]->Set(binding, pressure); });
+}
 
-	s_controllers[controller]->Set(bind, value);
+void Pad::SetInputOverride(u32 controller, const std::optional<std::vector<std::pair<u32, float>>>& values)
+{
+	if (controller >= NUM_CONTROLLER_PORTS || !HasConnectedPad(static_cast<u8>(controller)))
+		return;
+	std::vector<u32> bindings;
+	for (const auto& binding : s_controllers[controller]->GetInfo().bindings)
+	{
+		if (binding.bind_type == InputBindingInfo::Type::Button || binding.bind_type == InputBindingInfo::Type::Axis || binding.bind_type == InputBindingInfo::Type::HalfAxis)
+			bindings.push_back(binding.bind_index);
+	}
+	s_input_override[controller].SetOverride(bindings, values,
+		[&](u32 binding, float pressure) { s_controllers[controller]->Set(binding, pressure); });
 }
 
 void Pad::ResetControllerInputs(u32 controller)
@@ -575,7 +594,7 @@ void Pad::ResetControllerInputs(u32 controller)
 			case InputBindingInfo::Type::Button:
 			case InputBindingInfo::Type::Axis:
 			case InputBindingInfo::Type::HalfAxis:
-				s_controllers[controller]->Set(binding.bind_index, 0);
+				SetControllerState(controller, binding.bind_index, 0);
 				break;
 			default:
 				break;
@@ -768,10 +787,8 @@ void Pad::SetMacroButtonState(InputBindingKey& key, u32 pad, u32 index, bool sta
 void Pad::ApplyMacroButton(u32 controller, const Pad::MacroButton& mb)
 {
 	const float value = mb.toggle_state ? mb.pressure : 0.0f;
-	PadBase* const pad = Pad::GetPad(controller);
-
 	for (const u32 btn : mb.buttons)
-		pad->Set(btn, value);
+		SetControllerState(controller, btn, value);
 }
 
 void Pad::UpdateMacroButtons()

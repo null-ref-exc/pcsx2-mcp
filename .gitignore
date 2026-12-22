@@ -125,3 +125,5 @@ CMakeSettings.json
 /ci-artifacts/
 /out/
 /.cache/
+
+/pcsx2-mcp/build-merged/

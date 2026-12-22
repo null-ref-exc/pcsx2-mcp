@@ -482,4 +482,18 @@
     <Build Solution="Release Clang AVX2|ARM64" Project="false" />
     <Build Solution="Release|ARM64" Project="false" />
   </Project>
+  <Project Path="pcsx2-mcp/pcsx2-mcp.vcxproj" Id="7c9ab272-505a-4b71-a2d4-8dfd8c782c6c">
+    <BuildType Solution="Debug|ARM64" Project="Debug Clang" />
+    <BuildType Solution="Debug AVX2|ARM64" Project="Debug Clang" />
+    <BuildType Solution="Debug Clang|ARM64" Project="Debug Clang" />
+    <BuildType Solution="Debug Clang AVX2|ARM64" Project="Debug Clang" />
+    <BuildType Solution="Devel|ARM64" Project="Devel Clang" />
+    <BuildType Solution="Devel AVX2|ARM64" Project="Devel Clang" />
+    <BuildType Solution="Devel Clang|ARM64" Project="Devel Clang" />
+    <BuildType Solution="Devel Clang AVX2|ARM64" Project="Devel Clang" />
+    <BuildType Solution="Release|ARM64" Project="Release Clang" />
+    <BuildType Solution="Release AVX2|ARM64" Project="Release Clang" />
+    <BuildType Solution="Release Clang|ARM64" Project="Release Clang" />
+    <BuildType Solution="Release Clang AVX2|ARM64" Project="Release Clang" />
+  </Project>
 </Solution>

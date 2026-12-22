@@ -1,0 +1,21 @@
+name: MCP portable tests
+on:
+  push:
+    paths: ['pcsx2-mcp/**', 'pcsx2/SIO/Pad/**', 'pcsx2/VMManager.*', 'pcsx2/Counters.cpp', '.github/workflows/mcp-tests.yml']
+  pull_request:
+    paths: ['pcsx2-mcp/**', 'pcsx2/SIO/Pad/**', 'pcsx2/VMManager.*', 'pcsx2/Counters.cpp', '.github/workflows/mcp-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S pcsx2-mcp -B build-mcp -DPCSX2_MCP_BUILD_TESTS=ON
+      - run: cmake --build build-mcp --config Debug --parallel 2
+      - run: ctest --test-dir build-mcp -C Debug --output-on-failure

@@ -8,6 +8,7 @@
 #include "LogWindow.h"
 #include "MainWindow.h"
 #include "QtHost.h"
+#include "../pcsx2-mcp/server/McpServer.h"
 #include "QtProgressCallback.h"
 #include "QtUtils.h"
 #include "SetupWizardDialog.h"
@@ -208,9 +209,14 @@ void EmuThread::stopFullscreenUI()
 
 void EmuThread::startVM(std::shared_ptr<VMBootParameters> boot_params)
 {
+	startVMWithCompletion(std::move(boot_params), {});
+}
+
+void EmuThread::startVMWithCompletion(std::shared_ptr<VMBootParameters> boot_params, std::function<void(std::string)> completion)
+{
 	if (!isOnEmuThread())
 	{
-		QMetaObject::invokeMethod(this, "startVM", Qt::QueuedConnection, Q_ARG(std::shared_ptr<VMBootParameters>, boot_params));
+		QMetaObject::invokeMethod(this, [this, boot_params = std::move(boot_params), completion = std::move(completion)]() mutable { startVMWithCompletion(std::move(boot_params), std::move(completion)); }, Qt::QueuedConnection);
 		return;
 	}
 
@@ -221,7 +227,12 @@ void EmuThread::startVM(std::shared_ptr<VMBootParameters> boot_params)
 	else
 		m_is_fullscreen = Host::GetBaseBoolSettingValue("UI", "StartFullscreen", false);
 
-	auto hardcore_disable_callback = [](std::string reason, VMBootRestartCallback restart_callback) {
+	auto hardcore_disable_callback = [completion](std::string reason, VMBootRestartCallback restart_callback) {
+		if (completion)
+		{
+			completion("Boot requires manual consent to disable Hardcore: " + reason);
+			return;
+		}
 		QtHost::RunOnUIThread([reason = std::move(reason), restart_callback = std::move(restart_callback)]() {
 			QString title(Achievements::GetHardcoreModeDisableTitle());
 			QString text(QString::fromStdString(Achievements::GetHardcoreModeDisableText(reason.c_str())));
@@ -230,12 +241,15 @@ void EmuThread::startVM(std::shared_ptr<VMBootParameters> boot_params)
 		});
 	};
 
-	auto done_callback = [](VMBootResult result, const Error& error) {
+	auto done_callback = [completion](VMBootResult result, const Error& error) {
 		if (result != VMBootResult::StartupSuccess)
 		{
-			QtHost::RunOnUIThread([result, error]() {
-				QtHost::DisplayStartupError(result, QString::fromStdString(error.GetDescription()));
-			});
+			if (completion)
+				completion(error.GetDescription());
+			else
+				QtHost::RunOnUIThread([result, error]() {
+					QtHost::DisplayStartupError(result, QString::fromStdString(error.GetDescription()));
+				});
 			return;
 		}
 
@@ -252,6 +266,8 @@ void EmuThread::startVM(std::shared_ptr<VMBootParameters> boot_params)
 		}
 
 		g_emu_thread->getEventLoop()->quit();
+		if (completion)
+			completion({});
 	};
 
 	VMManager::InitializeAsync(*boot_params, std::move(hardcore_disable_callback), std::move(done_callback));
@@ -2605,9 +2621,20 @@ int main(int argc, char* argv[])
 		g_main_window->startupUpdateCheck();
 
 	// This doesn't return until we exit.
+	if (!Mcp::StartServer(8080, Mcp::Frontend{
+									[](const std::string& path, bool fast_boot, std::function<void(std::string)> done) {
+										auto params = std::make_shared<VMBootParameters>();
+										params->filename = path;
+										params->fast_boot = fast_boot;
+										g_emu_thread->startVMWithCompletion(std::move(params), std::move(done));
+									},
+									[](bool save_resume_state) { g_emu_thread->shutdownVM(save_resume_state); }}))
+		Console.Warning("Failed to start MCP HTTP server on 127.0.0.1:8080.");
+
 	result = app.exec();
 
 shutdown_and_exit:
+	Mcp::StopServer();
 	// Shutting down.
 	EmuThread::stop();
 	if (g_main_window)

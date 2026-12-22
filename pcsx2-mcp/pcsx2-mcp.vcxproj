@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildThisFileDirectory)..\common\vsprops\BaseProjectConfig.props" />
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7c9ab272-505a-4b71-a2d4-8dfd8c782c6c}</ProjectGuid>
+    <RootNamespace>pcsx2mcp</RootNamespace>
+    <ProjectName>mcp-server</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseDebugLibraries Condition="$(Configuration.Contains(Debug))">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="!$(Configuration.Contains(Debug))">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..;$(ProjectDir)..\pcsx2;$(ProjectDir)..\3rdparty\fmt\include;$(ProjectDir)..\deps\include;$(ProjectDir)vendor\mcp-sdk\cpp-mcp\include;$(ProjectDir)vendor\mcp-sdk\cpp-mcp\common;$(ProjectDir)vendor\json\nlohmann;$(ProjectDir)vendor\json\reflect-cpp\include;$(ProjectDir)vendor\json\reflect-cpp\include\rfl\thirdparty;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_CRT_SECURE_NO_WARNINGS;MCP_MAX_SESSIONS=10;MCP_SESSION_TIMEOUT=0;NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Platform)'=='x64'">_M_X86;__SSE4_1__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Platform)'=='ARM64'">OVERRIDE_HOST_PAGE_SIZE=0x1000;OVERRIDE_HOST_CACHE_LINE_SIZE=64;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <EnableEnhancedInstructionSet Condition="'$(Platform)'=='x64' And $(Configuration.Contains(AVX2))">AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <PreprocessorDefinitions Condition="$(Configuration.Contains(Debug))">PCSX2_DEBUG;PCSX2_DEVBUILD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="$(Configuration.Contains(Devel))">PCSX2_DEVEL;PCSX2_DEVBUILD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 /bigobj /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <ConformanceMode>true</ConformanceMode>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <RuntimeLibrary Condition="$(Configuration.Contains(Debug))">MultiThreadedDebugDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="!$(Configuration.Contains(Debug))">MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="server\McpServer.h" />
+    <ClInclude Include="server\McpFailure.h" />
+    <ClInclude Include="tools\McpTools.h" />
+    <ClInclude Include="control\McpControl.h" />
+    <ClInclude Include="emulator\McpEmulator.h" />
+    <ClInclude Include="server\Typed.h" />
+    <ClInclude Include="server\McpHttpServer.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_server.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_message.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_resource.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_tool.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_prompt.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_thread_pool.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_logger.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_client.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_sse_client.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_stdio_client.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\common\httplib.h" />
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\common\base64.hpp" />
+    <ClInclude Include="vendor\json\nlohmann\json.hpp" />
+    <ClInclude Include="vendor\json\reflect-cpp\include\rfl.hpp" />
+    <ClInclude Include="vendor\json\reflect-cpp\include\rfl\json.hpp" />
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="pch.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="server\Typed.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="server\McpHttpServer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="server\McpFailure.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="control\McpControl.cpp" />
+    <ClCompile Include="emulator\McpEmulator.cpp" />
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_server.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_message.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_resource.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_tool.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_sse_client.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_stdio_client.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="vendor\json\reflect-cpp\src\reflectcpp.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="vendor\json\reflect-cpp\src\reflectcpp_json.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="vendor\json\reflect-cpp\src\yyjson.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsCpp</CompileAs>
+    </ClCompile>
+    <ClCompile Include="server\McpServer.cpp" />
+    <ClCompile Include="tools\McpTools.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="vendor\UPSTREAM.md" />
+    <None Include="vendor\mcp-sdk\patches\local-http.patch" />
+    <None Include="vendor\mcp-sdk\patches\json-include.patch" />
+    <None Include="vendor\mcp-sdk\cpp-mcp\LICENSE" />
+    <None Include="vendor\json\nlohmann\LICENSE" />
+    <None Include="vendor\json\reflect-cpp\LICENSE" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\pcsx2\pcsx2.vcxproj">
+      <Project>{6c7986c4-3e4d-4dcc-b3c6-6bb12b238995}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

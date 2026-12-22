@@ -459,6 +459,7 @@ set(pcsx2PADSources
 )
 set(pcsx2PADHeaders
 	SIO/Pad/Pad.h
+	SIO/Pad/InputOverride.h
 	SIO/Pad/PadBase.h
 	SIO/Pad/PadDualshock1.h
 	SIO/Pad/PadDualshock2.h

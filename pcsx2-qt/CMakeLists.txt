@@ -297,6 +297,7 @@ target_include_directories(pcsx2-qt PRIVATE
 )
 
 target_link_libraries(pcsx2-qt PRIVATE
+	mcp-server
 	PCSX2_FLAGS
 	PCSX2
 	Qt6::Core

@@ -76,6 +76,9 @@ public:
 	void stopBackgroundControllerPollTimer();
 	void updatePerformanceMetrics(bool force);
 
+	// CPU-thread boot path with explicit completion for automation (no modal prompts).
+	void startVMWithCompletion(std::shared_ptr<VMBootParameters> boot_params, std::function<void(std::string)> completion);
+
 public Q_SLOTS:
 	void loadSettings(SettingsInterface& si, std::unique_lock<std::mutex>& lock);
 	void checkForSettingChanges(const Pcsx2Config& old_config);

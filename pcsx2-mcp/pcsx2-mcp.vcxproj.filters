@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Server" />
+    <Filter Include="Tools" />
+    <Filter Include="Control" />
+    <Filter Include="Emulator" />
+    <Filter Include="Libraries" />
+    <Filter Include="Libraries\MCP SDK" />
+    <Filter Include="Libraries\JSON" />
+    <Filter Include="Libraries\JSON\nlohmann" />
+    <Filter Include="Libraries\JSON\reflect-cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="server\McpServer.h">
+      <Filter>Server</Filter>
+    </ClInclude>
+    <ClInclude Include="server\McpFailure.h">
+      <Filter>Server</Filter>
+    </ClInclude>
+    <ClInclude Include="tools\McpTools.h">
+      <Filter>Tools</Filter>
+    </ClInclude>
+    <ClInclude Include="control\McpControl.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="emulator\McpEmulator.h">
+      <Filter>Emulator</Filter>
+    </ClInclude>
+    <ClInclude Include="server\Typed.h">
+      <Filter>Server</Filter>
+    </ClInclude>
+    <ClInclude Include="server\McpHttpServer.h">
+      <Filter>Server</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_server.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_message.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_resource.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_tool.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_prompt.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_thread_pool.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_logger.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_client.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_sse_client.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\include\mcp_stdio_client.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\common\httplib.h">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\mcp-sdk\cpp-mcp\common\base64.hpp">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\json\nlohmann\json.hpp">
+      <Filter>Libraries\JSON\nlohmann</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\json\reflect-cpp\include\rfl.hpp">
+      <Filter>Libraries\JSON\reflect-cpp</Filter>
+    </ClInclude>
+    <ClInclude Include="vendor\json\reflect-cpp\include\rfl\json.hpp">
+      <Filter>Libraries\JSON\reflect-cpp</Filter>
+    </ClInclude>
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="pch.h" />
+    <ClCompile Include="pch.cpp" />
+    <ClCompile Include="server\Typed.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClCompile Include="server\McpHttpServer.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClCompile Include="server\McpFailure.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClCompile Include="control\McpControl.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="emulator\McpEmulator.cpp">
+      <Filter>Emulator</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_server.cpp">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_message.cpp">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_resource.cpp">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_tool.cpp">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_sse_client.cpp">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\mcp-sdk\cpp-mcp\src\mcp_stdio_client.cpp">
+      <Filter>Libraries\MCP SDK</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\json\reflect-cpp\src\reflectcpp.cpp">
+      <Filter>Libraries\JSON\reflect-cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\json\reflect-cpp\src\reflectcpp_json.cpp">
+      <Filter>Libraries\JSON\reflect-cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="vendor\json\reflect-cpp\src\yyjson.c">
+      <Filter>Libraries\JSON\reflect-cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="server\McpServer.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClCompile Include="tools\McpTools.cpp">
+      <Filter>Tools</Filter>
+    </ClCompile>
+    <None Include="vendor\UPSTREAM.md">
+      <Filter>Libraries</Filter>
+    </None>
+    <None Include="vendor\mcp-sdk\patches\local-http.patch">
+      <Filter>Libraries\MCP SDK</Filter>
+    </None>
+    <None Include="vendor\mcp-sdk\patches\json-include.patch">
+      <Filter>Libraries\MCP SDK</Filter>
+    </None>
+    <None Include="vendor\mcp-sdk\cpp-mcp\LICENSE">
+      <Filter>Libraries\MCP SDK</Filter>
+    </None>
+    <None Include="vendor\json\nlohmann\LICENSE">
+      <Filter>Libraries\JSON\nlohmann</Filter>
+    </None>
+    <None Include="vendor\json\reflect-cpp\LICENSE">
+      <Filter>Libraries\JSON\reflect-cpp</Filter>
+    </None>
+  </ItemGroup>
+</Project>
