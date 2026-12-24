@@ -1,27 +1,32 @@
-# PCSX2
+# PCSX2 MCP
 
-![Windows Build Status](https://img.shields.io/github/actions/workflow/status/PCSX2/pcsx2/windows_build_matrix.yml?label=%F0%9F%96%A5%EF%B8%8F%20Windows%20Builds)
-![Linux Build Status](https://img.shields.io/github/actions/workflow/status/PCSX2/pcsx2/linux_build_matrix.yml?label=%F0%9F%90%A7%20Linux%20Builds)
-![MacOS Build Status](https://img.shields.io/github/actions/workflow/status/PCSX2/pcsx2/macos_build_matrix.yml?label=%F0%9F%8D%8E%20MacOS%20Builds)
-[![Codacy Badge](https://app.codacy.com/project/badge/Grade/1f7c0d75fec74d6daa6adb084e5b4f71)](https://app.codacy.com/gh/PCSX2/pcsx2/dashboard?utm_source=github.com&utm_medium=referral&utm_content=PCSX2/pcsx2&utm_campaign=Badge_Grade)
-[![Discord Server](https://img.shields.io/discord/309643527816609793?color=%235CA8FA&label=PCSX2%20Discord&logo=discord&logoColor=white)](https://discord.com/invite/TCz3t9k)
+MCP сервер для эмулятора PS2. Дает модели доступ к контроллеру, картинке, состоянию эмулятора (сервер позволяет останавлвиать / возобновлять эмуляцию, дает доступ к сохранениям, и т.д.)
 
-PCSX2 is a free and open-source PlayStation 2 (PS2) emulator. Its purpose is to emulate the PS2's hardware, using a combination of MIPS CPU [Interpreters](<https://en.wikipedia.org/wiki/Interpreter_(computing)>), [Recompilers](https://en.wikipedia.org/wiki/Dynamic_recompilation) and a [Virtual Machine](https://en.wikipedia.org/wiki/Virtual_machine) which manages hardware states and PS2 system memory. This allows you to play PS2 games on your PC, with many additional features and benefits.
+Сервер запускается по адресу `http://127.0.0.1:8080/mcp`
 
-## Project Details
+README исходного проекта - [UPSTREAM](README_UPSTREAM.md)
 
-PCSX2 has been in development for more than 20 years. Past versions could only run a few public domain game demos, but newer versions can run most games at full speed, including popular titles such as Final Fantasy X and Devil May Cry 3. Visit the [PCSX2 compatibility list](https://pcsx2.net/compat/) to check the latest compatibility status of games (with more than 2500 titles tested).
+## Инструменты
 
-Installers and binaries for both stable and nightly builds are available from [our website](https://pcsx2.net/downloads/).
+| Инструмент | Действие |
+|---|---|
+| `get_status` | Возвращает состояние эмулятора |
+| `observe` | Возвращает текущий кадр как PNG |
+| `pause` | Останавливает игру |
+| `resume` | Продолжает игру |
+| `send_input` | Добавляет действия с кнопками и стиками; возвращает ID каждого действия |
+| `step` | Выполняет заданное число кадров на паузе; возвращает ID операции |
+| `get_operation` | Возвращает состояние и результат операции |
+| `cancel_operation` | Отменяет действие ввода или шаг по ID |
+| `cancel_all_inputs` | Отпускает весь MCP-ввод либо ввод одного контроллера |
+| `boot` | Запускает игру по абсолютному пути |
+| `reset` | Перезапускает игру |
+| `stop` | Останавливает игру |
+| `change_disc` | Меняет диск по абсолютному пути |
+| `eject_disc` | Извлекает диск |
+| `set_speed` | Меняет скорость эмуляции |
+| `list_save_states` | Показывает доступные слоты сохранения |
+| `save_state` | Сохраняет состояние в слот или файл |
+| `load_state` | Загружает состояние из слота или файла |
 
-## System Requirements
-
-PCSX2 supports Windows, Linux, and Mac platforms. Our [setup documentation page](https://pcsx2.net/docs/setup/requirements) contains additional details on software and hardware requirements.
-
-Please note that a BIOS dump from a legitimately-owned PS2 console is required to use the emulator. For more information, visit [this page](https://pcsx2.net/docs/setup/bios/).
-
-## Contributing / Building
-
-PCSX2 supports translation into other languages using [Crowdin](https://crowdin.com/project/pcsx2-emulator).
-
-See the [Contribution Guide](https://pcsx2.net/docs/contributing/) for more info on how to contribute.
+Часть инстурментов работает асинхронно - например, операция step может оказаться достаточно долгой, поэтому вызов возвращает только ID
